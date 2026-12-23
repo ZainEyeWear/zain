@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#b3001b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zain Eyewear">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Zain Eyewear</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Tahoma,Arial,sans-serif;background:#f4f4f6;color:#222;padding-bottom:70px}
+header{background:#b3001b;color:#fff;padding:14px;text-align:center}
+header h1{font-size:20px;letter-spacing:1px}
+header p{font-size:12px;opacity:.9;margin-top:2px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:9}
+nav button{flex:1;padding:10px 2px;border:0;background:#fff;font-size:11px;color:#555}
+nav button.on{color:#b3001b;font-weight:bold;border-top:3px solid #b3001b}
+section{display:none;padding:12px}
+section.on{display:block}
+.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px #0001}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#fff;border-radius:12px;padding:12px}
+.stat small{color:#777;display:block;font-size:12px}
+.stat b{font-size:20px}
+.red{color:#b3001b}
+label{display:block;font-size:12px;color:#555;margin:8px 0 2px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;font-size:15px;background:#fff}
+.btn{width:100%;padding:12px;margin-top:10px;border:0;border-radius:10px;background:#b3001b;color:#fff;font-size:16px}
+.btn2{padding:6px 10px;border:1px solid #b3001b;background:#fff;color:#b3001b;border-radius:8px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:6px 4px;border-bottom:1px solid #eee;text-align:right}
+th{background:#fafafa}
+.scroll{overflow-x:auto}
+.low{background:#fde8ea}
+h2{font-size:16px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<header><h1>ZAIN EYEWEAR</h1><p>زين آي وير - الورديان، شارع أم السلطان</p></header>
+
+<section id="dash" class="on">
+<div class="card"><label>الشهر</label><input type="month" id="dmonth" onchange="render()"></div>
+<div class="grid">
+<div class="stat"><small>مبيعات الشهر</small><b id="d1">0</b></div>
+<div class="stat"><small>المحصّل</small><b id="d2">0</b></div>
+<div class="stat"><small>متبقي عند العملاء</small><b class="red" id="d3">0</b></div>
+<div class="stat"><small>المصروفات</small><b id="d4">0</b></div>
+<div class="stat"><small>صافي الربح التقريبي</small><b id="d5">0</b></div>
+<div class="stat"><small>قيمة المخزون</small><b id="d6">0</b></div>
+</div>
+<div class="card" style="margin-top:12px"><h2>أصناف قربت تخلص</h2><div class="scroll"><table id="lowt"></table></div></div>
+</section>
+
+<section id="sales">
+<div class="card"><h2>بيعة جديدة</h2>
+<label>التاريخ</label><input type="date" id="s_date">
+<label>رقم الفاتورة</label><input id="s_inv">
+<label>اسم العميل</label><input id="s_name">
+<label>التليفون</label><input id="s_phone" type="tel">
+<label>الباركود (اختياري)</label><input id="s_bar" onchange="fromBar()">
+<label>نوع المنتج</label>
+<select id="s_type"><option>نظارة طبية</option><option>نظارة شمسية</option><option>عدسات طبية</option><option>عدسات لاصقة</option><option>أخرى</option></select>
+<label>الوصف والموديل</label><input id="s_desc">
+<label>الكمية</label><input id="s_qty" type="number" value="1" oninput="calc()">
+<label>سعر البيع</label><input id="s_price" type="number" oninput="calc()">
+<label>الخصم</label><input id="s_disc" type="number" value="0" oninput="calc()">
+<label>المدفوع</label><input id="s_paid" type="number" value="0" oninput="calc()">
+<label>طريقة الدفع</label>
+<select id="s_pay"><option>كاش</option><option>فيزا</option><option>تحويل</option></select>
+<label>حالة الطلب</label>
+<select id="s_stat"><option>تحت التصنيع</option><option>جاهز</option><option>اتسلم</option></select>
+<p style="margin-top:8px">الإجمالي: <b id="s_tot">0</b> | المتبقي: <b class="red" id="s_rem">0</b></p>
+<button class="btn" onclick="addSale()">حفظ البيعة</button></div>
+<div class="card"><input id="s_q" placeholder="بحث بالاسم أو التليفون" oninput="render()"><div class="scroll"><table id="salet"></table></div><button class="btn2" style="margin-top:8px" onclick="csv('sales')">تصدير إكسل</button></div>
+</section>
+
+<section id="stock">
+<div class="card"><h2>صنف جديد</h2>
+<label>الباركود</label><input id="i_bar">
+<label>النوع</label>
+<select id="i_type"><option>إطار طبي</option><option>نظارة شمسية</option><option>عدسة طبية</option><option>عدسة لاصقة</option><option>أخرى</option></select>
+<label>الماركة والموديل واللون</label><input id="i_name">
+<label>سعر الشراء</label><input id="i_buy" type="number">
+<label>سعر البيع</label><input id="i_sell" type="number">
+<label>الكمية</label><input id="i_qty" type="number" value="1">
+<label>حد إعادة الطلب</label><input id="i_min" type="number" value="2">
+<label>المورد</label><input id="i_sup">
+<button class="btn" onclick="addItem()">حفظ الصنف</button></div>
+<div class="card"><div class="scroll"><table id="stockt"></table></div><button class="btn2" style="margin-top:8px" onclick="csv('stock')">تصدير إكسل</button></div>
+</section>
+<section id="rx">
+<div class="card"><h2>روشتة جديدة</h2>
+<label>اسم العميل</label><input id="r_name">
+<label>التليفون</label><input id="r_phone" type="tel">
+<label>تاريخ الكشف</label><input id="r_date" type="date">
+<label>اليمين: الدرجة / الأسطوانة / المحور</label><input id="r_r" placeholder="-2.00 / -0.50 / 90">
+<label>الشمال: الدرجة / الأسطوانة / المحور</label><input id="r_l" placeholder="-1.75 / -0.25 / 80">
+<label>المسافة بين البؤبؤين</label><input id="r_pd">
+<label>الإضافة للقراءة</label><input id="r_add">
+<label>ملاحظات</label><input id="r_note">
+<button class="btn" onclick="addRx()">حفظ الروشتة</button></div>
+<div class="card"><div class="scroll"><table id="rxt"></table></div><button class="btn2" style="margin-top:8px" onclick="csv('rx')">تصدير إكسل</button></div>
+</section>
+
+<section id="exp">
+<div class="card"><h2>مصروف جديد</h2>
+<label>التاريخ</label><input id="e_date" type="date">
+<label>البند</label>
+<select id="e_cat"><option>إيجار</option><option>مرتبات</option><option>كهرباء ومياه</option><option>مشتريات من موردين</option><option>معمل تركيب</option><option>إعلانات</option><option>صيانة</option><option>أخرى</option></select>
+<label>المبلغ</label><input id="e_amt" type="number">
+<label>ملاحظات</label><input id="e_note">
+<button class="btn" onclick="addExp()">حفظ المصروف</button></div>
+<div class="card"><div class="scroll"><table id="expt"></table></div><button class="btn2" style="margin-top:8px" onclick="csv('exp')">تصدير إكسل</button></div>
+</section>
+
+<section id="sup">
+<div class="card"><h2>مورد جديد</h2>
+<label>اسم المورد</label><input id="u_name">
+<label>إجمالي الفاتورة</label><input id="u_tot" type="number">
+<label>المدفوع</label><input id="u_paid" type="number" value="0">
+<label>تاريخ الاستحقاق</label><input id="u_due" type="date">
+<button class="btn" onclick="addSup()">حفظ المورد</button></div>
+<div class="card"><div class="scroll"><table id="supt"></table></div><button class="btn2" style="margin-top:8px" onclick="csv('sup')">تصدير إكسل</button></div>
+</section>
+
+<nav>
+<button class="on" onclick="go('dash',this)">الرئيسية</button>
+<button onclick="go('sales',this)">مبيعات</button>
+<button onclick="go('stock',this)">مخزون</button>
+<button onclick="go('rx',this)">روشتات</button>
+<button onclick="go('exp',this)">مصروفات</button>
+<button onclick="go('sup',this)">موردين</button>
+</nav>
+
+<script>
+var K='zainEyewearV1';
+var D=JSON.parse(localStorage.getItem(K)||'{"sales":[],"stock":[],"rx":[],"exp":[],"sup":[]}');
+function save(){localStorage.setItem(K,JSON.stringify(D));render()}
+function $(i){return document.getElementById(i)}
+function v(i){return $(i).value}
+function n(i){return parseFloat($(i).value)||0}
+function go(id,b){document.querySelectorAll('section').forEach(function(s){s.classList.remove('on')});$(id).classList.add('on');document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');window.scrollTo(0,0)}
+function today(){return new Date().toISOString().slice(0,10)}
+function calc(){var t=n('s_qty')*n('s_price')-n('s_disc');$('s_tot').textContent=t;$('s_rem').textContent=t-n('s_paid')}
+function fromBar(){var b=v('s_bar');var it=D.stock.find(function(x){return x.bar&&x.bar===b});if(it){$('s_desc').value=it.name;$('s_price').value=it.sell;$('s_type').value=it.type==='إطار طبي'?'نظارة طبية':it.type==='عدسة طبية'?'عدسات طبية':it.type==='عدسة لاصقة'?'عدسات لاصقة':it.type==='نظارة شمسية'?'نظارة شمسية':'أخرى';calc()}}
+function addSale(){var q=n('s_qty'),t=q*n('s_price')-n('s_disc');if(!v('s_name')&&!v('s_desc')){alert('اكتب اسم العميل أو الوصف');return}
+var b=v('s_bar');if(b){var it=D.stock.find(function(x){return x.bar===b});if(it){it.qty-=q}}
+D.sales.push({date:v('s_date')||today(),inv:v('s_inv'),name:v('s_name'),phone:v('s_phone'),bar:b,type:v('s_type'),desc:v('s_desc'),qty:q,price:n('s_price'),disc:n('s_disc'),total:t,paid:n('s_paid'),pay:v('s_pay'),stat:v('s_stat')});
+['s_inv','s_name','s_phone','s_bar','s_desc','s_price'].forEach(function(i){$(i).value=''});$('s_qty').value=1;$('s_disc').value=0;$('s_paid').value=0;calc();save()}
+function addItem(){if(!v('i_name')){alert('اكتب اسم الصنف');return}
+var b=v('i_bar');var ex=b?D.stock.find(function(x){return x.bar===b}):null;
+if(ex){ex.qty+=n('i_qty');ex.sell=n('i_sell')||ex.sell;ex.buy=n('i_buy')||ex.buy}else{D.stock.push({bar:b,type:v('i_type'),name:v('i_name'),buy:n('i_buy'),sell:n('i_sell'),qty:n('i_qty'),min:n('i_min'),sup:v('i_sup')})}
+['i_bar','i_name','i_buy','i_sell','i_sup'].forEach(function(i){$(i).value=''});$('i_qty').value=1;save()}
+function addRx(){if(!v('r_name')){alert('اكتب اسم العميل');return}
+D.rx.push({name:v('r_name'),phone:v('r_phone'),date:v('r_date')||today(),r:v('r_r'),l:v('r_l'),pd:v('r_pd'),add:v('r_add'),note:v('r_note')});
+['r_name','r_phone','r_r','r_l','r_pd','r_add','r_note'].forEach(function(i){$(i).value=''});save()}
+function addExp(){if(!n('e_amt')){alert('اكتب المبلغ');return}
+D.exp.push({date:v('e_date')||today(),cat:v('e_cat'),amt:n('e_amt'),note:v('e_note')});$('e_amt').value='';$('e_note').value='';save()}
+function addSup(){if(!v('u_name')){alert('اكتب اسم المورد');return}
+D.sup.push({name:v('u_name'),tot:n('u_tot'),paid:n('u_paid'),due:v('u_due')});['u_name','u_tot','u_due'].forEach(function(i){$(i).value=''});$('u_paid').value=0;save()}
+function del(k,i){if(confirm('مسح؟')){D[k].splice(i,1);save()}}
+function addPay(i){var a=parseFloat(prompt('مبلغ الدفعة'));if(a){D.sup[i].paid+=a;save()}}
+function addQty(i){var a=parseFloat(prompt('كمية التوريد'));if(a){D.stock[i].qty+=a;save()}}
+function pay(i){var a=parseFloat(prompt('مبلغ الدفعة'));if(a){D.sales[i].paid+=a;save()}}
+function st(i){var s=['تحت التصنيع','جاهز','اتسلم'];var c=s.indexOf(D.sales[i].stat);D.sales[i].stat=s[(c+1)%3];save()}
+function csv(k){var rows=D[k];if(!rows.length){alert('لا توجد بيانات');return}var h=Object.keys(rows[0]);var t='\ufeff'+h.join(',')+'\n'+rows.map(function(r){return h.map(function(x){return '"'+String(r[x]==null?'':r[x]).replace(/"/g,'""')+'"'}).join(',')}).join('\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='zain-'+k+'.csv';a.click()}
+function render(){
+var m=v('dmonth')||today().slice(0,7);if(!v('dmonth'))$('dmonth').value=m;
+var S=D.sales.filter(function(x){return (x.date||'').slice(0,7)===m});
+var E=D.exp.filter(function(x){return (x.date||'').slice(0,7)===m});
+var ts=0,tp=0,cost=0;S.forEach(function(x){ts+=x.total;tp+=x.paid;var it=D.stock.find(function(y){return y.bar&&y.bar===x.bar});if(it)cost+=it.buy*x.qty});
+var te=0;E.forEach(function(x){te+=x.amt});
+var sv=0;D.stock.forEach(function(x){sv+=x.qty*x.buy});
+$('d1').textContent=ts;$('d2').textContent=tp;$('d3').textContent=ts-tp;$('d4').textContent=te;$('d5').textContent=ts-cost-te;$('d6').textContent=sv;
+var low=D.stock.filter(function(x){return x.qty<=x.min});
+$('lowt').innerHTML=low.length?low.map(function(x){return '<tr class="low"><td>'+x.name+'</td><td>متبقي '+x.qty+'</td></tr>'}).join(''):'<tr><td>كل الأصناف كويسة</td></tr>';
+var q=v('s_q').toLowerCase();
+$('salet').innerHTML='<tr><th>تاريخ</th><th>عميل</th><th>منتج</th><th>إجمالي</th><th>متبقي</th><th>حالة</th><th></th></tr>'+D.sales.map(function(x,i){return {x:x,i:i}}).filter(function(o){return !q||(o.x.name+o.x.phone).toLowerCase().indexOf(q)>-1}).reverse().map(function(o){var x=o.x,i=o.i;return '<tr><td>'+x.date+'</td><td>'+x.name+'<br>'+x.phone+'</td><td>'+x.desc+'</td><td>'+x.total+'</td><td class="red">'+(x.total-x.paid)+(x.total-x.paid>0?'<br><a onclick="pay('+i+')">دفعة</a>':'')+'</td><td><a onclick="st('+i+')">'+x.stat+'</a></td><td><a onclick="del(\'sales\','+i+')">✕</a></td></tr>'}).join('');
+$('stockt').innerHTML='<tr><th>صنف</th><th>باركود</th><th>بيع</th><th>كمية</th><th></th></tr>'+D.stock.map(function(x,i){return '<tr class="'+(x.qty<=x.min?'low':'')+'"><td>'+x.type+'<br>'+x.name+'</td><td>'+x.bar+'</td><td>'+x.sell+'</td><td>'+x.qty+'<br><a onclick="addQty('+i+')">+توريد</a></td><td><a onclick="del(\'stock\','+i+')">✕</a></td></tr>'}).join('');
+$('rxt').innerHTML='<tr><th>عميل</th><th>يمين</th><th>شمال</th><th>PD</th><th></th></tr>'+D.rx.map(function(x,i){return '<tr><td>'+x.name+'<br>'+x.phone+'<br>'+x.date+'</td><td>'+x.r+'</td><td>'+x.l+'</td><td>'+x.pd+'</td><td><a onclick="del(\'rx\','+i+')">✕</a></td></tr>'}).join('');
+$('expt').innerHTML='<tr><th>تاريخ</th><th>بند</th><th>مبلغ</th><th></th></tr>'+D.exp.map(function(x,i){return '<tr><td>'+x.date+'</td><td>'+x.cat+'<br>'+x.note+'</td><td>'+x.amt+'</td><td><a onclick="del(\'exp\','+i+')">✕</a></td></tr>'}).join('');
+$('supt').innerHTML='<tr><th>مورد</th><th>إجمالي</th><th>متبقي</th><th>استحقاق</th><th></th></tr>'+D.sup.map(function(x,i){return '<tr><td>'+x.name+'</td><td>'+x.tot+'</td><td class="red">'+(x.tot-x.paid)+'<br><a onclick="addPay('+i+')">دفعة</a></td><td>'+x.due+'</td><td><a onclick="del(\'sup\','+i+')">✕</a></td></tr>'}).join('')}
+$('s_date').value=today();$('e_date').value=today();$('r_date').value=today();render();
+</script>
+</body>
+</html>
